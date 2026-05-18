@@ -58,53 +58,108 @@ document.addEventListener('DOMContentLoaded', () => {
     const editTaskDue = document.getElementById('edit-task-due');
     const deleteTaskBtn = document.getElementById('delete-task-btn');
     const toastContainer = document.getElementById('toast-container');
+// Initialize
+const savedUser = localStorage.getItem('loggedInUser');
 
-    // Initialize
-    if (isLoggedIn) {
-        initApp();
-    }
+if (savedUser) {
+
+    isLoggedIn = true;
+
+    currentUsername = savedUser;
+
+    document.getElementById('current-username').textContent = savedUser;
+
+    authView.classList.add('hidden');
+    mainView.classList.remove('hidden');
+
+    initApp();
+}
 
     // --- Auth Logic ---
-    authForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const username = document.getElementById('username').value.trim();
-        const password = document.getElementById('password').value.trim();
-        
-        try {
-            const res = await fetch('/api/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, password })
-            });
-            const data = await res.json();
-            
-            if (data.success) {
-                currentUsername = data.username;
-                document.getElementById('current-username').textContent = currentUsername;
-                isLoggedIn = true;
-                authView.classList.add('hidden');
-                mainView.classList.remove('hidden');
-                initApp();
-                showToast('Welcome back, ' + currentUsername, 'success');
-            } else {
-                authError.textContent = data.message;
-            }
-        } catch (err) {
-            authError.textContent = 'Connection error. Please try again.';
-        }
-    });
+authForm.addEventListener('submit', (e) => {
+    e.preventDefault();
 
-    logoutBtn.addEventListener('click', async () => {
-        await fetch('/api/logout', { method: 'POST' });
-        isLoggedIn = false;
-        mainView.classList.add('hidden');
-        authView.classList.remove('hidden');
-        document.getElementById('username').value = '';
-        document.getElementById('password').value = '';
-        authError.textContent = '';
-        if (socket) socket.disconnect();
-        showToast('Logged out successfully', 'info');
-    });
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+
+    if (!username || !password) {
+        authError.textContent = 'Please fill all fields';
+        return;
+    }
+
+    // Check existing user
+    const storedUser = localStorage.getItem(username);
+
+    if (storedUser) {
+
+        const userData = JSON.parse(storedUser);
+
+        if (userData.password === password) {
+
+            currentUsername = username;
+
+            localStorage.setItem('loggedInUser', username);
+
+            document.getElementById('current-username').textContent = currentUsername;
+
+            isLoggedIn = true;
+
+            authView.classList.add('hidden');
+            mainView.classList.remove('hidden');
+
+            initApp();
+
+            showToast('Login Successful', 'success');
+
+        } else {
+
+            authError.textContent = 'Incorrect Password';
+
+        }
+
+    } else {
+
+        // Register new user
+        const user = {
+            username: username,
+            password: password
+        };
+
+        localStorage.setItem(username, JSON.stringify(user));
+
+        localStorage.setItem('loggedInUser', username);
+
+        currentUsername = username;
+
+        document.getElementById('current-username').textContent = currentUsername;
+
+        isLoggedIn = true;
+
+        authView.classList.add('hidden');
+        mainView.classList.remove('hidden');
+
+        initApp();
+
+        showToast('Account Created Successfully', 'success');
+    }
+});
+
+logoutBtn.addEventListener('click', () => {
+
+    localStorage.removeItem('loggedInUser');
+
+    isLoggedIn = false;
+
+    mainView.classList.add('hidden');
+    authView.classList.remove('hidden');
+
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+
+    authError.textContent = '';
+
+    showToast('Logged out successfully', 'info');
+});
 
     // --- Core App Logic ---
     function initApp() {
