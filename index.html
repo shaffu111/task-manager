@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow | Modern Task Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="animated-bg">
+        <div id="stars"></div>
+        <div id="stars2"></div>
+        <div id="stars3"></div>
+        <div class="shooting-stars">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+    </div>
+
+    <div id="app" class="app-container">
+        <!-- Auth View -->
+        <div id="auth-view" class="panel {% if logged_in %}hidden{% endif %}">
+            <div class="auth-header">
+                <i class="fa-solid fa-layer-group logo-icon"></i>
+                <h1>TaskFlow</h1>
+                <p>Welcome back. Please login to continue.</p>
+            </div>
+            <form id="auth-form" class="auth-form">
+                <div class="input-group">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="username" placeholder="Username" required autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <span>Sign In / Register</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <div id="auth-error" class="error-msg"></div>
+            </form>
+        </div>
+
+        <!-- Main Task View -->
+        <div id="main-view" class="main-view hidden">
+            <header class="app-header panel">
+                <div class="header-left">
+                    <i class="fa-solid fa-layer-group logo-icon"></i>
+                    <h2>TaskFlow</h2>
+                </div>
+                <div class="header-right">
+                    <div class="user-info">
+                        <div class="avatar"><i class="fa-solid fa-user-astronaut"></i></div>
+                        <s<span id="current-username">User</span>
+                    </div>
+                    <button id="logout-btn" class="btn-icon" title="Logout"><i class="fa-solid fa-sign-out-alt"></i></button>
+                </div>
+            </header>
+
+            <!-- Search and Filter Bar -->
+            <div class="filter-bar panel">
+                <div class="input-group search-group" style="margin-bottom: 0;">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Search tasks...">
+                </div>
+                <div class="filters">
+                    <div class="select-group">
+                        <select id="filter-category">
+                            <option value="All">All Categories</option>
+                            <option value="Study">Study</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Work">Work</option>
+                            <option value="Shopping">Shopping</option>
+                        </select>
+                    </div>
+                    <div class="select-group">
+                        <select id="filter-priority">
+                            <option value="All">All Priorities</option>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                            <option value="Urgent">Urgent</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-content">
+                <!-- Sidebar / Add Task -->
+                <aside class="sidebar panel">
+                    <h3>Create New Task</h3>
+                    <form id="task-form" class="task-form">
+                        <div class="input-group">
+                            <input type="text" id="task-title" placeholder="Task Title" required autocomplete="off">
+                        </div>
+                        <div class="input-group">
+                            <textarea id="task-desc" placeholder="Task Description" rows="2"></textarea>
+                        </div>
+                        <div class="input-group select-group">
+                            <select id="task-category">
+                                <option value="Study">Study</option>
+                                <option value="Personal" selected>Personal</option>
+                                <option value="Work">Work</option>
+                                <option value="Shopping">Shopping</option>
+                            </select>
+                        </div>
+                        <div class="input-group select-group">
+                            <select id="task-priority">
+                                <option value="Low">Low Priority</option>
+                                <option value="Medium" selected>Medium Priority</option>
+                                <option value="High">High Priority</option>
+                                <option value="Urgent">Urgent Priority</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <input type="datetime-local" id="task-due" title="Due Date">
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <i class="fa-solid fa-plus"></i> Add Task
+                        </button>
+                    </form>
+                    <div class="stats-container">
+                        <div class="stat-box">
+                            <span class="stat-value" id="stat-total">0</span>
+                            <span class="stat-label">Total Tasks</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-value highlight" id="stat-done">0</span>
+                            <span class="stat-label">Completed</span>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Kanban Board -->
+                <main class="board">
+                    <!-- Column: To Do -->
+                    <div class="board-column panel">
+                        <div class="column-header">
+                            <h3><i class="fa-solid fa-circle-dot status-todo"></i> To Do</h3>
+                            <span class="task-count" id="count-todo">0</span>
+                        </div>
+                        <div class="task-list" id="list-todo" data-status="todo">
+                        </div>
+                    </div>
+
+                    <!-- Column: In Progress -->
+                    <div class="board-column panel">
+                        <div class="column-header">
+                            <h3><i class="fa-solid fa-spinner status-progress"></i> In Progress</h3>
+                            <span class="task-count" id="count-in-progress">0</span>
+                        </div>
+                        <div class="task-list" id="list-in-progress" data-status="in-progress">
+                        </div>
+                    </div>
+
+                    <!-- Column: Done -->
+                    <div class="board-column panel">
+                        <div class="column-header">
+                            <h3><i class="fa-solid fa-check-circle status-done"></i> Done</h3>
+                            <span class="task-count" id="count-done">0</span>
+                        </div>
+                        <div class="task-list" id="list-done" data-status="done">
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div id="edit-modal" class="modal-overlay hidden">
+        <div class="modal-content panel">
+            <div class="modal-header">
+                <h2>Edit Task</h2>
+                <button id="close-modal" class="btn-icon"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <form id="edit-form" class="task-form">
+                <input type="hidden" id="edit-task-id">
+                <div class="input-group">
+                    <input type="text" id="edit-task-title" required>
+                </div>
+                <div class="input-group">
+                    <textarea id="edit-task-desc" rows="2"></textarea>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="input-group select-group">
+                        <select id="edit-task-category">
+                            <option value="Study">Study</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Work">Work</option>
+                            <option value="Shopping">Shopping</option>
+                        </select>
+                    </div>
+                    <div class="input-group select-group">
+                        <select id="edit-task-priority">
+                            <option value="Low">Low Priority</option>
+                            <option value="Medium">Medium Priority</option>
+                            <option value="High">High Priority</option>
+                            <option value="Urgent">Urgent Priority</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group select-group">
+                    <select id="edit-task-status">
+                        <option value="todo">To Do</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="done">Done</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <input type="datetime-local" id="edit-task-due">
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="delete-task-btn" class="btn-danger"><i class="fa-solid fa-trash"></i> Delete</button>
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.1/socket.io.js"></script>
+    <script>
+        window.INITIAL_LOGGED_IN = false;
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>
